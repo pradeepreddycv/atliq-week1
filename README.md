@@ -10,7 +10,7 @@ This folder contains the Week 1 Forward Deployed Engineering (FDE) assignment de
 |---|---|
 | [product-brief.md](product-brief.md) | **Part 3 — Atliq AI Product Brief** (≤ 2 pages) + **AI-use log**: platform architecture on one page, product fit/non-fit, 8 verified claims, 3 proven limits, client discovery questions, and AI-use reflection. |
 | [pass3-find-the-edges.md](pass3-find-the-edges.md) | **Pass 3 — Find the Edges**: detailed `WHEN / THEN` scenarios, live API/UI test results, screenshots, and FDE client-promise one-liners across Enterprise RAG and AgentBuilder. |
-| [atliq-architecture.excalidraw](atliq-architecture.excalidraw) | System architecture diagram of the Atliq AI platform and request flow. |
+| [atliq-architecture.png](atliq-architecture.png) | High-level system architecture diagram of the Atliq AI platform and request flow. |
 | [approval-demo-v3/](approval-demo-v3/) | Exported `approval-demo` AgentBuilder workflow project (`Refund with approval`). |
 | [test-files/](test-files/) | Dummy Markdown policy files (`refund-policy-v2-2025.md` and `refund-policy-v1-2023.md`) used to test and prove the RAG document versioning limitation. |
 | Evidence screenshots | `image.png` (RAG Search Lab filter test), `Pasted Graphic 1.png`, `Pasted Graphic 2.png`, `Pasted Graphic 3.png` (AgentBuilder immediate publish test). |
@@ -22,6 +22,8 @@ This folder contains the Week 1 Forward Deployed Engineering (FDE) assignment de
 ### 1. Platform Architecture
 - **Single origin via Nginx Gateway (`:8700`):** Exposes one host port and routes to **Platform (`:8703`)** (sign-in & signed session cookies), **Enterprise RAG (`:8701`)**, and **AgentBuilder (`:8702`)**.
 - **Shared Core:** Both products run on `atliq-sdk`, share one Postgres (`pgvector:pg16`) container with separate `rag` and `agentbuilder` databases, and share the `atliq-ui` monochrome design system.
+
+![Atliq AI Platform Architecture](atliq-architecture.png)
 
 ### 2. Three Proven Product Limits (Pass 3)
 1. **Enterprise RAG — No document versioning or validity dates:** Re-uploading an older policy (`v1 / 2023`) under the same `external_id` (`dummy-refund-policy`) returned `202 Accepted` on the exact same `doc_id` and silently replaced the newer `v2 / 2025` document without warning.
