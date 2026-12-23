@@ -1,0 +1,143 @@
+kind: Agent
+spec:
+  model: default
+  tools:
+  - lookup_order
+  - issue_refund
+  budget:
+    windows:
+    - scope: claim:tenant
+      window: day
+      max_cost: 25
+      max_total_tokens: 2000000
+    max_cost: 0.25
+    on_exceed: raise
+    max_total_tokens: 50000
+  limits:
+    max_steps: 25
+    timeout_s: 300
+  workflow:
+    start: lookup
+    steps:
+    - id: lookup
+      args:
+        order_id: '{{ input.order_id }}'
+      next: classify
+      tool: lookup_order
+      type: tool
+    - id: classify
+      next: route
+      type: llm
+      output:
+        format: json
+        schema:
+          type: object
+          required:
+          - wants_refund
+          properties:
+            wants_refund:
+              type: boolean
+      prompt: 'Does this message ask for a refund? Message: {{ input.message }}'
+    - id: route
+      type: branch
+      cases:
+      - next: done_no
+        when: '{{ not steps.classify.output.wants_refund }}'
+      default: approve
+    - id: approve
+      next: refund
+      type: approval
+      title: Approve refund
+      policy:
+        rules:
+        - when: '{{ payload.amount > 50000 }}'
+          require:
+            count: 2
+            roles:
+            - finance_lead
+            - cfo
+            expires_in_s: 86400
+            separation_of_duties: true
+        - when: '{{ payload.amount > 5000 }}'
+          require:
+            count: 1
+            roles:
+            - finance_lead
+            expires_in_s: 86400
+            separation_of_duties: true
+        default: allow
+      payload:
+        amount: '{{ steps.lookup.output.total }}'
+      summary: Refund {{ steps.lookup.output.total }} on order {{ input.order_id }}
+      editable:
+      - amount
+      on_reject: done_rejected
+    - id: refund
+      args:
+        amount: '{{ steps.approve.output.payload.amount }}'
+        order_id: '{{ input.order_id }}'
+      next: done_ok
+      tool: issue_refund
+      type: tool
+    - id: done_ok
+      type: end
+      output:
+        refund: '{{ steps.refund.output }}'
+        status: refunded
+    - id: done_rejected
+      type: end
+      output:
+        status: rejected
+    - id: done_no
+      type: end
+      output:
+        status: no_refund_requested
+  approvals:
+    policy:
+      rules:
+      - when: '{{ tool == ''issue_refund'' and args.amount > 50000 }}'
+        require:
+          count: 2
+          roles:
+          - finance_lead
+          - cfo
+          expires_in_s: 86400
+          separation_of_duties: true
+      default: allow
+  guardrails:
+    input:
+    - name: prompt_injection
+    - name: pii
+      config:
+        action: redact
+    output:
+    - name: pii
+      config:
+        action: redact
+    tool_input:
+    - name: tool_allowlist
+      config:
+        tools:
+        - lookup_order
+        - issue_refund
+    tool_output:
+    - name: prompt_injection
+  input_schema:
+    type: object
+    required:
+    - order_id
+    - message
+    properties:
+      message:
+        type: string
+      order_id:
+        type: string
+  instructions: 'You are a careful support assistant. Use only the information you are given.
+
+    '
+metadata:
+  id: approval-demo
+  name: Refund with approval
+  description: Looks up an order and refunds it. Refunds above 5000 need a finance lead; above 50000 they
+    need two approvers.
+apiVersion: atliq.agentbuilder/v1

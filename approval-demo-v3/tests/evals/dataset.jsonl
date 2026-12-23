@@ -1,0 +1,2 @@
+{"id": "smoke-1", "input": {"message": "example", "order_id": "example"}, "tags": ["smoke"]}
+{"id": "run-1", "input": {"message": "I want a refund", "order_id": "O-1042"}, "tags": ["run-sample"]}

@@ -1,0 +1,17 @@
+# OS & editor files
+.DS_Store
+
+# Environment secrets
+.env
+*.env.local
+
+# Cloned upstream platform repositories (nested git repos)
+atliq/
+
+# Superseded screenshot
+Pasted Graphic.png
+
+# Python artifacts
+__pycache__/
+*.pyc
+.venv/

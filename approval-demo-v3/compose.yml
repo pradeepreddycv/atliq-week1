@@ -1,0 +1,6 @@
+services:
+  agent:
+    build: .
+    image: approval-demo:local
+    env_file: .env
+    stdin_open: true   # `docker compose run --rm -i agent` and send a `run` message, or use `make run`

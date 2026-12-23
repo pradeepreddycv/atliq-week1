@@ -1,0 +1,15 @@
+[project]
+kind = "agent"
+name = "approval-demo"
+entrypoint = "approval_demo.agent:agent"
+description = "Looks up an order and refunds it. Refunds above 5000 need a finance lead; above 50000 they need two approvers."
+
+[sdk]
+version = "1.0"
+
+[runtime]
+python = ">=3.10"
+memory_mb = 256
+timeout_s = 600
+egress = ["example-tools:8810"]
+env = ["LEDGER_DSN"]
