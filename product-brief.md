@@ -1,4 +1,4 @@
-# Atliq AI product brief: <your name>
+# Atliq AI product brief: <Pradeep Reddy>
 
 ## 1. The platform on one page
 
